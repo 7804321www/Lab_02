@@ -171,15 +171,37 @@ res.json({ data: posts, meta: buildMeta(pagination, total) });
 
 ![Swagger UI](screenshots/01-swagger.png)
 
-Рисунок 2 – Вхід адміністратора через Swagger (`POST /api/auth/login`), у відповіді пара токенів і заголовки helmet та rate limit
+Рисунок 2 – Вхід адміністратора (`POST /api/auth/login`): у відповіді дані користувача та пара токенів
 
-![Login](screenshots/02-login.png)
+![Вхід адміністратора](screenshots/02-login-admin.png)
 
-Рисунок 3 – Результат виконання тестів (`npm test`)
+Рисунок 3 – Результат виконання автоматичних тестів (`npm test`)
 
-![Tests](screenshots/03-tests.png)
+![Тести](screenshots/03-tests.png)
 
-<!-- За потреби додайте свої скріншоти: 401 без токена, 403 для USER, завантаження файлу, пошук статей з пагінацією -->
+Рисунок 4 – Профіль поточного користувача з access токеном (`GET /api/auth/me`, 200)
+
+![me 200](screenshots/04-me-200.png)
+
+Рисунок 5 – Запит до захищеного маршруту без токена (401)
+
+![me 401](screenshots/05-me-401.png)
+
+Рисунок 6 – Вхід звичайного користувача з роллю USER
+
+![Вхід USER](screenshots/06-login-user.png)
+
+Рисунок 7 – Спроба користувача з роллю USER створити категорію (403)
+
+![403](screenshots/07-forbidden-403.png)
+
+Рисунок 8 – Пошук, фільтрація за датами, сортування та пагінація статей (`GET /api/posts`)
+
+![Пошук статей](screenshots/08-search-posts.png)
+
+Рисунок 9 – Завантаження файлу (`POST /api/files/upload`, 201)
+
+![Завантаження файлу](screenshots/09-upload-file.png)
 
 ## 5. Відповіді на контрольні запитання
 
