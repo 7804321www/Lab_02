@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Адреса бази даних задається у prisma.config.ts (Prisma 7)
+datasource db {
+  provider = "postgresql"
+}
+
+// Ролі користувачів для RBAC
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+// Користувач блогу. Зв'язки: один-до-багатьох з Post, Comment, File, RefreshToken
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  username      String         @unique
+  passwordHash  String
+  role          Role           @default(USER)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  posts         Post[]
+  comments      Comment[]
+  files         File[]
+  refreshTokens RefreshToken[]
+}
+
+// Категорія статей. Зв'язок: один-до-багатьох з Post
+model Category {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  description String?
+  posts       Post[]
+}
+
+// Стаття. Зв'язки: багато-до-одного з User і Category, багато-до-багатьох з Tag
+model Post {
+  id         Int       @id @default(autoincrement())
+  title      String
+  content    String
+  published  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  author     User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId   Int
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId Int?
+  tags       Tag[]
+  comments   Comment[]
+  files      File[]
+
+  @@index([authorId])
+  @@index([categoryId])
+}
+
+// Тег. Зв'язок багато-до-багатьох з Post (Prisma створює проміжну таблицю _PostToTag)
+model Tag {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  posts Post[]
+}
+
+// Коментар до статті
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId    Int
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  Int
+
+  @@index([postId])
+  @@index([authorId])
+}
+
+// Завантажений файл (зображення або PDF). Може бути прикріплений до статті
+model File {
+  id           Int      @id @default(autoincrement())
+  filename     String
+  originalName String
+  mimetype     String
+  size         Int
+  path         String
+  uploadedBy   Int
+  postId       Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
+  post         Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([uploadedBy])
+  @@index([postId])
+}
+
+// Refresh токен зберігається лише як SHA-256 хеш, щоб його можна було відкликати
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
