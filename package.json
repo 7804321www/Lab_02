@@ -1,5 +1,5 @@
 {
-  "name": "hra-poruch-api",
+  "name": "blog-api",
   "version": "2.0.0",
   "description": "«Гра Поруч» — REST API для організації зустрічей гравців у настільні ігри (лабораторні роботи 1–2)",
   "type": "module",
